@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tavern Ledger — D&amp;D Character Tracker</title>
+<meta name="description" content="Effortlessly manage and track D&amp;D characters across multiple campaigns." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="dnd-app" id="app">
+
+  <!-- Mobile top bar -->
+  <header class="dnd-mobilebar">
+    <button class="dnd-hamburger" id="hamburgerBtn" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation menu">
+      <span class="dnd-hamburger__line"></span>
+      <span class="dnd-hamburger__line"></span>
+      <span class="dnd-hamburger__line"></span>
+    </button>
+    <span class="dnd-mobilebar__title">Tavern Ledger</span>
+  </header>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="dnd-sidebar__overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="dnd-sidebar" id="sidebar">
+    <div class="dnd-sidebar__logo">
+      <div class="dnd-sidebar__logo-row">
+        <svg class="dnd-sidebar__logo-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/><path d="M10 18h.01"/><path d="M14 14h.01"/></svg>
+        <div>
+          <h1 class="dnd-sidebar__title">Tavern Ledger</h1>
+          <p class="dnd-sidebar__subtitle">Character Tracker</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dnd-sidebar__section-head">
+      <span class="dnd-sidebar__section-label">Campaigns</span>
+      <button class="dnd-sidebar__add-btn" id="newCampaignBtn" aria-label="New campaign">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+    </div>
+
+    <nav class="dnd-sidebar__list" id="campaignList" aria-label="Campaigns"></nav>
+
+    <div class="dnd-sidebar__footer">
+      <p class="dnd-sidebar__footer-text" id="sidebarFooterText"></p>
+      <button class="dnd-sidebar__reset" id="resetDataBtn" type="button">Reset saved data</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="dnd-main">
+    <div id="campHeader"></div>
+    <div class="dnd-grid-wrap">
+      <div id="charGrid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Character sheet slide-over -->
+<div class="dnd-sheet-overlay" id="sheetOverlay">
+  <div class="dnd-sheet" id="sheetPanel" role="dialog" aria-modal="true" aria-label="Character sheet"></div>
+</div>
+
+<!-- New Character modal -->
+<div class="dnd-overlay" id="newCharOverlay">
+  <div class="dnd-modal" id="newCharModal" role="dialog" aria-modal="true" aria-label="New character"></div>
+</div>
+
+<!-- New Campaign modal -->
+<div class="dnd-overlay" id="newCampOverlay">
+  <div class="dnd-modal dnd-modal--sm" id="newCampModal" role="dialog" aria-modal="true" aria-label="New campaign"></div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="dnd-overlay" id="deleteOverlay">
+  <div class="dnd-modal dnd-modal--sm" id="deleteModal" role="dialog" aria-modal="true" aria-label="Remove character"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
