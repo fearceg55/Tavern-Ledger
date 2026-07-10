@@ -236,6 +236,29 @@
     padding-left:1.25rem;
   }
 
+  .dnd-sidebar__socials{
+    display:flex;
+    justify-content:center;
+    gap:0.6rem;
+    margin-bottom:0.65rem;
+  }
+  .dnd-social-link{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:1.75rem;
+    height:1.75rem;
+    border-radius:6px;
+    color:var(--dnd-color-muted-foreground);
+    border:1px solid rgba(197,149,42,0.15);
+    transition:color 0.15s ease,border-color 0.15s ease,background 0.15s ease;
+  }
+  .dnd-social-link:hover{
+    color:var(--dnd-color-accent);
+    border-color:rgba(197,149,42,0.4);
+    background:rgba(197,149,42,0.08);
+  }
+
   .dnd-sidebar__footer{
     padding:var(--dnd-space-3) var(--dnd-space-4);
     border-top:1px solid rgba(197,149,42,0.1);
@@ -459,6 +482,48 @@
     color:var(--dnd-color-muted-foreground);margin-top:2px;
   }
 
+  .dnd-card__passives{
+    margin-top:0.375rem;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:0.375rem;
+  }
+
+  .dnd-card__feats{
+    margin-top:var(--dnd-space-3);padding-top:0.5rem;
+    border-top:1px solid rgba(197,149,42,0.12);
+    display:flex;flex-direction:column;gap:0.3rem;
+  }
+  .dnd-card__feats-label{
+    display:flex;align-items:center;gap:0.3rem;
+    font-family:var(--dnd-font-mono);font-size:8px;text-transform:uppercase;letter-spacing:0.1em;
+    color:var(--dnd-color-muted-foreground);
+  }
+  .dnd-card__feat-row{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;}
+  .dnd-card__feat-name{
+    font-size:0.7rem;color:var(--dnd-color-foreground);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6.5rem;flex-shrink:1;
+  }
+  .dnd-card__feat-circles{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;}
+  .dnd-card__feat-circle{
+    width:0.6rem;height:0.6rem;border-radius:50%;padding:0;flex-shrink:0;cursor:pointer;
+    border:1px solid rgba(197,149,42,0.4);background:transparent;
+    transition:transform 0.12s ease;
+  }
+  .dnd-card__feat-circle:hover{transform:scale(1.2);}
+  .dnd-card__feat-circle--filled{background:var(--dnd-color-accent);border-color:var(--dnd-color-accent);}
+
+  .dnd-card__feat-stepper{display:flex;align-items:center;gap:0.3rem;flex-shrink:0;}
+  .dnd-card__feat-step{
+    display:flex;align-items:center;justify-content:center;
+    width:1rem;height:1rem;border-radius:50%;padding:0;flex-shrink:0;cursor:pointer;
+    border:1px solid rgba(197,149,42,0.4);background:rgba(0,0,0,0.25);color:var(--dnd-color-accent);
+    transition:transform 0.12s ease,background 0.15s ease;
+  }
+  .dnd-card__feat-step:hover:not(:disabled){transform:scale(1.15);background:rgba(197,149,42,0.15);}
+  .dnd-card__feat-step:disabled{opacity:0.3;cursor:default;}
+  .dnd-card__feat-stepval{font-family:var(--dnd-font-mono);font-size:0.65rem;color:var(--dnd-color-foreground);min-width:1.6rem;text-align:center;}
+
   .dnd-card__hp{margin-top:var(--dnd-space-3);display:flex;flex-direction:column;gap:0.375rem;}
   .dnd-card__hp-row{display:flex;align-items:baseline;justify-content:space-between;}
   .dnd-card__hp-label{font-family:var(--dnd-font-mono);font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--dnd-color-muted-foreground);}
@@ -660,6 +725,82 @@
   .dnd-save__name{font-size:0.75rem;flex:1 1 auto;color:var(--dnd-color-foreground);}
   .dnd-save__bonus{font-family:var(--dnd-font-mono);font-size:0.75rem;font-weight:700;color:var(--dnd-color-muted-foreground);}
   .dnd-save__bonus--pos{color:var(--dnd-color-accent);}
+
+  .dnd-passives{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--dnd-space-2);padding-top:0.75rem;}
+  .dnd-passive{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:var(--dnd-space-2) var(--dnd-space-1);border-radius:var(--dnd-radius);background:rgba(0,0,0,0.2);
+  }
+  .dnd-passive__val{font-family:var(--dnd-font-heading);font-weight:700;font-size:1.125rem;color:var(--dnd-color-foreground);}
+  .dnd-passive__label{
+    font-family:var(--dnd-font-mono);font-size:8px;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--dnd-color-muted-foreground);text-align:center;line-height:1.2;
+  }
+  .dnd-passive__input{
+    width:3.25rem;text-align:center;font-family:var(--dnd-font-heading);font-weight:700;font-size:1.125rem;
+    background:transparent;border:none;border-bottom:1px solid rgba(197,149,42,0.4);color:var(--dnd-color-foreground);
+  }
+
+  .dnd-feats{display:flex;flex-direction:column;gap:0.5rem;padding-top:0.75rem;}
+  .dnd-feat{
+    display:flex;align-items:center;justify-content:space-between;gap:0.75rem;
+    padding:var(--dnd-space-2) var(--dnd-space-3);border-radius:var(--dnd-radius);background:rgba(0,0,0,0.2);
+  }
+  .dnd-feat__name{
+    font-size:0.875rem;color:var(--dnd-color-foreground);flex:1 1 auto;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .dnd-feat__circles{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+  .dnd-feat__circle{
+    width:0.95rem;height:0.95rem;border-radius:50%;padding:0;flex-shrink:0;cursor:pointer;
+    border:1px solid rgba(197,149,42,0.4);background:transparent;transition:transform 0.12s ease;
+  }
+  .dnd-feat__circle:hover{transform:scale(1.15);}
+  .dnd-feat__circle--filled{background:var(--dnd-color-accent);border-color:var(--dnd-color-accent);}
+  .dnd-feat__count{font-family:var(--dnd-font-mono);font-size:0.75rem;color:var(--dnd-color-muted-foreground);min-width:2.5rem;text-align:right;}
+
+  .dnd-feat__stepper{display:flex;align-items:center;gap:0.5rem;flex-shrink:0;}
+  .dnd-feat__step{
+    display:flex;align-items:center;justify-content:center;
+    width:1.5rem;height:1.5rem;border-radius:50%;flex-shrink:0;cursor:pointer;
+    border:1px solid rgba(197,149,42,0.4);background:rgba(0,0,0,0.25);color:var(--dnd-color-accent);
+    transition:transform 0.12s ease,background 0.15s ease;
+  }
+  .dnd-feat__step:hover:not(:disabled){transform:scale(1.1);background:rgba(197,149,42,0.15);}
+  .dnd-feat__step:disabled{opacity:0.3;cursor:default;}
+  .dnd-feat__stepval{font-family:var(--dnd-font-heading);font-weight:700;font-size:0.95rem;color:var(--dnd-color-foreground);min-width:1.25rem;text-align:center;}
+
+  .dnd-feat--edit{flex-wrap:wrap;}
+  .dnd-feat__name-input{
+    flex:1 1 auto;min-width:140px;background:transparent;border:1px solid rgba(197,149,42,0.3);
+    border-radius:var(--dnd-radius);padding:0.35rem 0.5rem;color:var(--dnd-color-foreground);
+    font-family:var(--dnd-font-body);font-size:0.85rem;
+  }
+  .dnd-feat__maxwrap{display:flex;align-items:center;gap:0.375rem;flex-shrink:0;}
+  .dnd-feat__maxwrap label{font-family:var(--dnd-font-mono);font-size:9px;text-transform:uppercase;color:var(--dnd-color-muted-foreground);}
+  .dnd-feat__max-input{
+    width:3rem;text-align:center;background:transparent;border:1px solid rgba(197,149,42,0.3);
+    border-radius:var(--dnd-radius);color:var(--dnd-color-foreground);padding:0.35rem 0;font-family:var(--dnd-font-mono);
+  }
+  .dnd-feat__modewrap{display:flex;align-items:center;gap:0.375rem;flex-shrink:0;}
+  .dnd-feat__modewrap label{font-family:var(--dnd-font-mono);font-size:9px;text-transform:uppercase;color:var(--dnd-color-muted-foreground);}
+  .dnd-feat__mode-select{
+    background:rgba(0,0,0,0.35);border:1px solid rgba(197,149,42,0.3);
+    border-radius:var(--dnd-radius);color:var(--dnd-color-foreground);padding:0.35rem 0.4rem;
+    font-family:var(--dnd-font-body);font-size:0.8rem;cursor:pointer;
+  }
+  .dnd-feat__remove{
+    color:var(--dnd-color-destructive);background:none;border:none;cursor:pointer;
+    padding:0.3rem;display:flex;align-items:center;flex-shrink:0;
+  }
+  .dnd-feat__add{
+    margin-top:0.25rem;display:inline-flex;align-items:center;gap:0.375rem;
+    font-family:var(--dnd-font-mono);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;
+    color:var(--dnd-color-accent);background:rgba(197,149,42,0.08);
+    border:1px dashed rgba(197,149,42,0.4);border-radius:var(--dnd-radius);
+    padding:0.45rem 0.75rem;cursor:pointer;align-self:flex-start;
+  }
+  .dnd-feat__add:hover{background:rgba(197,149,42,0.16);}
 
   .dnd-longtext{margin-top:0.75rem;padding:0 0.25rem;font-size:0.875rem;line-height:1.6;color:var(--dnd-color-foreground);white-space:pre-wrap;}
   .dnd-longtext--empty{color:var(--dnd-color-muted-foreground);}

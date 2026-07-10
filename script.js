@@ -18,7 +18,8 @@
       star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
       edit3:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
       trash2:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
-      flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'
+      flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+      minus:'<path d="M5 12h14"/>'
     };
     return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+extraAttrs+'>'+(paths[name]||'')+'</svg>';
   }
@@ -42,6 +43,23 @@
   function mod(score){ return Math.floor((score-10)/2); }
   function modStr(score){ var m=mod(score); return m>=0 ? ("+"+m) : (""+m); }
   function profBonus(level){ return Math.ceil(level/4)+1; }
+
+  /* ---------- Passive scores (Perception / Insight / Investigation) ---------- */
+  var PASSIVE_DEFS = [
+    { skill:"Perception", label:"Passive Perception", short:"PER", custom:"customPassivePerception" },
+    { skill:"Insight", label:"Passive Insight", short:"INS", custom:"customPassiveInsight" },
+    { skill:"Investigation", label:"Passive Investigation", short:"INV", custom:"customPassiveInvestigation" }
+  ];
+  function computePassive(charObj, skillName, pbVal){
+    var skillDef = SKILLS.filter(function(s){ return s.name === skillName; })[0];
+    var ability = skillDef ? skillDef.ability : "wis";
+    var sk = (charObj.skills && charObj.skills[skillName]) || {};
+    var bonus = mod(charObj.abilities[ability]) + (sk.expertise ? pbVal*2 : (sk.proficient ? pbVal : 0));
+    return 10 + bonus;
+  }
+  function getPassiveValue(charObj, def, pbVal){
+    return charObj.hasOwnProperty(def.custom) ? charObj[def.custom] : computePassive(charObj, def.skill, pbVal);
+  }
   function mkId(){ return Math.random().toString(36).slice(2,10); }
   function esc(str){
     if(str===undefined||str===null) return "";
@@ -63,6 +81,7 @@
       abilities:{ str:10, dex:10, con:10, int:10, wis:10, cha:10 }, savingThrows:{},
       skills: defaultSkills(), notes:"", equipment:"", features:"", xp:0,
       deathSaves:{ successes:0, failures:0 }, inspiration:false,
+      feats:[],
       avatarColor: AVATAR_COLORS[Math.floor(Math.random()*AVATAR_COLORS.length)]
     };
     for(var k in overrides){ base[k] = overrides[k]; }
@@ -80,14 +99,16 @@
           abilities:{ str:18, dex:12, con:14, int:10, wis:13, cha:16 },
           savingThrows:{ wis:true, cha:true }, xp:14000, avatarColor:"#8b1a1a",
           equipment:"Longsword +1, Chain Mail, Holy Symbol, Shield",
-          features:"Divine Smite, Lay on Hands (30 pts), Sacred Weapon, Misty Step" }),
+          features:"Divine Smite, Lay on Hands (30 pts), Sacred Weapon, Misty Step",
+          feats:[ { id:"f1", name:"Channel Divinity", max:1, used:0 }, { id:"f2", name:"Sacred Weapon", max:1, used:1 } ] }),
         newCharacter({ id:"ch2", name:"Seraphine Nighthollow", race:"Tiefling", class:"Warlock", subclass:"The Undying",
           level:6, background:"Haunted One", alignment:"Chaotic Neutral", playerName:"Lena",
           hp:{ current:38, max:44, temp:5 }, ac:14, initiative:3, speed:30,
           abilities:{ str:8, dex:16, con:13, int:14, wis:10, cha:18 },
           savingThrows:{ wis:true, cha:true }, xp:14000, avatarColor:"#6b1a6b",
           equipment:"Eldritch Focus, Leather Armor, Dagger of Warning",
-          features:"Eldritch Blast, Hex, Darkness, Misty Step, Armor of Shadows" })
+          features:"Eldritch Blast, Hex, Darkness, Misty Step, Armor of Shadows",
+          feats:[ { id:"f3", name:"Pact Magic Slots", max:2, used:1 } ] })
       ]
     }
   ];
@@ -314,6 +335,38 @@
       thpInput.addEventListener("keydown", function(e) {
         if (e.key === "Enter") { e.stopPropagation(); thpBtn.click(); }
       });
+
+      // Feat slot circles (quick access from card)
+      var cardEl = gridWrapEl.querySelector('[data-char-id="' + ch.id + '"]');
+      if (cardEl) {
+        Array.prototype.forEach.call(cardEl.querySelectorAll("[data-feat-circle]"), function(btn) {
+          btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            var featId = btn.getAttribute("data-feat-circle");
+            var idx = +btn.getAttribute("data-circle-index");
+            var feat = (ch.feats || []).filter(function(f) { return f.id === featId; })[0];
+            if (!feat) return;
+            var used = feat.used || 0;
+            feat.used = (idx < used) ? idx : idx + 1;
+            saveData();
+            renderMain();
+          });
+        });
+        Array.prototype.forEach.call(cardEl.querySelectorAll("[data-feat-step]"), function(btn) {
+          btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            var featId = btn.getAttribute("data-feat-step");
+            var dir = +btn.getAttribute("data-step-dir");
+            var feat = (ch.feats || []).filter(function(f) { return f.id === featId; })[0];
+            if (!feat) return;
+            var max = feat.max || 0;
+            var used = feat.used || 0;
+            feat.used = Math.max(0, Math.min(max, used + dir));
+            saveData();
+            renderMain();
+          });
+        });
+      }
     });
   }
 
@@ -325,8 +378,9 @@
 
     var hpPct = Math.max(0, Math.min(1, char.hp.current / char.hp.max));
     var hColor = hpColor(char.hp.current, char.hp.max);
+    var feats = char.feats || [];
     return '' +
-    '<div class="dnd-card">' +
+    '<div class="dnd-card" data-char-id="' + char.id + '">' +
       '<div class="dnd-card__body" data-card-body="' + char.id + '">' +
         '<div class="dnd-card__colorbar" style="background:linear-gradient(90deg, ' + char.avatarColor + ', transparent)"></div>' +
         '<div class="dnd-card__content">' +
@@ -345,6 +399,12 @@
                 var parts = pair.split(":"); var label = parts[0]; var val = parts.slice(1).join(":");
                 return '<div class="dnd-card__stat"><div class="dnd-card__stat-val">' + val + '</div><div class="dnd-card__stat-label">' + label + '</div></div>';
               }).join("") +
+          '</div>' +
+          '<div class="dnd-card__passives">' +
+            PASSIVE_DEFS.map(function(d) {
+              var val = getPassiveValue(char, d, pb);
+              return '<div class="dnd-card__stat"><div class="dnd-card__stat-val">' + val + '</div><div class="dnd-card__stat-label">' + d.short + '</div></div>';
+            }).join("") +
           '</div>' +
           '<div class="dnd-card__hp" data-hp-block>' +
             '<div class="dnd-card__hp-row">' +
@@ -378,6 +438,30 @@
               '</div>' +
             '</div>' +
           '</div>' +
+          (feats.length ? (
+            '<div class="dnd-card__feats">' +
+              '<span class="dnd-card__feats-label">' + icon("flame", 10) + ' Feats' + '</span>' +
+              feats.map(function(f) {
+                var used = f.used || 0, max = f.max || 0;
+                var mode = f.displayMode === "number" ? "number" : "dots";
+                var trackHtml;
+                if (mode === "number") {
+                  trackHtml = '<div class="dnd-card__feat-stepper">' +
+                    '<button type="button" class="dnd-card__feat-step" data-feat-step="' + f.id + '" data-step-dir="-1"' + (used <= 0 ? ' disabled' : '') + ' aria-label="Decrease">' + icon("minus", 10) + '</button>' +
+                    '<span class="dnd-card__feat-stepval">' + used + '/' + max + '</span>' +
+                    '<button type="button" class="dnd-card__feat-step" data-feat-step="' + f.id + '" data-step-dir="1"' + (used >= max ? ' disabled' : '') + ' aria-label="Increase">' + icon("plus", 10) + '</button>' +
+                  '</div>';
+                } else {
+                  var circles = "";
+                  for (var i = 0; i < max; i++) {
+                    circles += '<button type="button" class="dnd-card__feat-circle' + (i < used ? ' dnd-card__feat-circle--filled' : '') + '" data-feat-circle="' + f.id + '" data-circle-index="' + i + '" title="' + esc(f.name) + '"></button>';
+                  }
+                  trackHtml = '<div class="dnd-card__feat-circles">' + circles + '</div>';
+                }
+                return '<div class="dnd-card__feat-row"><span class="dnd-card__feat-name">' + esc(f.name || "Unnamed") + '</span>' + trackHtml + '</div>';
+              }).join("") +
+            '</div>'
+          ) : '') +
         '</div>' +
       '</div>' +
       '<button class="dnd-card__delete" data-delete="' + char.id + '" title="Remove character">' + icon("trash2", 12) + '</button>' +
@@ -404,6 +488,11 @@
       if (!draft.hasOwnProperty('customSpeed')) draft.customSpeed = draft.speed;
       if (!draft.hasOwnProperty('customProficiency')) draft.customProficiency = profBonus(draft.level);
       if (!draft.hasOwnProperty('customXp')) draft.customXp = draft.xp;
+      var draftPb = draft.customProficiency;
+      PASSIVE_DEFS.forEach(function(d) {
+        if (!draft.hasOwnProperty(d.custom)) draft[d.custom] = computePassive(draft, d.skill, draftPb);
+      });
+      if (!draft.feats) draft.feats = [];
     }
 
     var pb = char.hasOwnProperty('customProficiency') ? char.customProficiency : profBonus(char.level);
@@ -522,14 +611,32 @@
 
       var savesHtml = '<div><div class="dnd-section-header">' + icon("skull", 12) + ' Saving Throws</div><div class="dnd-saves">' +
         ABILITY_KEYS.map(function(ab) {
-          var isProf = !!char.savingThrows[ab];
-          var bonus = mod(char.abilities[ab]) + (isProf ? pb : 0);
+          var srcAbilities = state.editing ? draft.abilities : char.abilities;
+          var srcSaves = state.editing ? draft.savingThrows : char.savingThrows;
+          var isProf = !!srcSaves[ab];
+          var bonus = mod(srcAbilities[ab]) + (isProf ? pb : 0);
+          var dot = state.editing
+            ? '<button class="dnd-save__dot' + (isProf ? ' dnd-save__dot--on' : '') + '" data-save-prof="' + ab + '"></button>'
+            : '<div class="dnd-save__dot' + (isProf ? ' dnd-save__dot--on' : '') + '"></div>';
           return '<div class="dnd-save">' +
-            '<div class="dnd-save__dot' + (isProf ? ' dnd-save__dot--on' : '') + '"></div>' +
+            dot +
             '<span class="dnd-save__name">' + ab.toUpperCase() + '</span>' +
             '<span class="dnd-save__bonus' + (bonus >= 0 ? ' dnd-save__bonus--pos' : '') + '">' + (bonus >= 0 ? '+' + bonus : bonus) + '</span>' +
           '</div>';
         }).join("") + '</div></div>';
+
+      var passivesHtml = '<div><div class="dnd-section-header">' + icon("bookOpen", 12) + ' Passive Scores</div>' +
+        (state.editing
+          ? '<div class="dnd-passives dnd-passives--edit">' + PASSIVE_DEFS.map(function(d) {
+              return '<div class="dnd-passive"><input type="number" class="dnd-passive__input" id="sheetPassive_' + d.short + '" value="' + draft[d.custom] + '"><div class="dnd-passive__label">' + d.label + '</div></div>';
+            }).join("") + '</div>'
+          : '<div class="dnd-passives">' + PASSIVE_DEFS.map(function(d) {
+              var val = getPassiveValue(char, d, pb);
+              return '<div class="dnd-passive"><div class="dnd-passive__val">' + val + '</div><div class="dnd-passive__label">' + d.label + '</div></div>';
+            }).join("") + '</div>') +
+        '</div>';
+
+      var featsHtml = renderFeatsSection(char, draft);
 
       var equipHtml = '<div><div class="dnd-section-header">' + icon("sword", 12) + ' Equipment</div>' +
         (state.editing
@@ -543,7 +650,7 @@
           : '<p class="dnd-longtext' + (char.features ? '' : ' dnd-longtext--empty') + '">' + (char.features ? esc(char.features) : 'No features listed.') + '</p>') +
         '</div>';
 
-      return abilitiesHtml + savesHtml + equipHtml + featHtml;
+      return abilitiesHtml + savesHtml + passivesHtml + featsHtml + equipHtml + featHtml;
     }
 
     if (state.tab === "skills") {
@@ -574,6 +681,55 @@
     }
     return '<div><div class="dnd-section-header">' + icon("scroll", 12) + ' Notes &amp; Backstory</div>' +
       '<div class="dnd-longtext' + (char.notes ? '' : ' dnd-longtext--empty') + '">' + (char.notes ? esc(char.notes) : 'No notes yet.') + '</div></div>';
+  }
+
+  function renderFeatsSection(char, draft) {
+    var list = state.editing ? (draft.feats || []) : (char.feats || []);
+    var bodyHtml;
+
+    if (state.editing) {
+      bodyHtml = list.map(function(f) {
+        var mode = f.displayMode === "number" ? "number" : "dots";
+        return '<div class="dnd-feat dnd-feat--edit" data-feat-row="' + f.id + '">' +
+          '<input type="text" class="dnd-feat__name-input" data-feat-name="' + f.id + '" value="' + esc(f.name) + '" placeholder="e.g. Action Surge, Ki Points">' +
+          '<div class="dnd-feat__maxwrap"><label>Slots</label><input type="number" min="0" max="99" class="dnd-feat__max-input" data-feat-max="' + f.id + '" value="' + f.max + '"></div>' +
+          '<div class="dnd-feat__modewrap"><label>Track as</label><select class="dnd-feat__mode-select" data-feat-mode="' + f.id + '">' +
+            '<option value="dots"' + (mode === "dots" ? " selected" : "") + '>Dots</option>' +
+            '<option value="number"' + (mode === "number" ? " selected" : "") + '>Number</option>' +
+          '</select></div>' +
+          '<button type="button" class="dnd-feat__remove" data-feat-remove="' + f.id + '" title="Remove feat">' + icon("x", 12) + '</button>' +
+        '</div>';
+      }).join("") +
+      '<button type="button" class="dnd-feat__add" id="addFeatBtn">' + icon("plus", 12) + ' Add Feat</button>';
+    } else if (list.length === 0) {
+      bodyHtml = '<p class="dnd-longtext dnd-longtext--empty">No trackable feats yet.</p>';
+    } else {
+      bodyHtml = list.map(function(f) {
+        var used = f.used || 0, max = f.max || 0;
+        var mode = f.displayMode === "number" ? "number" : "dots";
+        var trackerHtml;
+        if (mode === "number") {
+          trackerHtml = '<div class="dnd-feat__stepper">' +
+            '<button type="button" class="dnd-feat__step" data-feat-step="' + f.id + '" data-step-dir="-1"' + (used <= 0 ? ' disabled' : '') + ' aria-label="Decrease">' + icon("minus", 12) + '</button>' +
+            '<span class="dnd-feat__stepval">' + used + '</span>' +
+            '<button type="button" class="dnd-feat__step" data-feat-step="' + f.id + '" data-step-dir="1"' + (used >= max ? ' disabled' : '') + ' aria-label="Increase">' + icon("plus", 12) + '</button>' +
+          '</div>';
+        } else {
+          var circles = "";
+          for (var i = 0; i < max; i++) {
+            circles += '<button type="button" class="dnd-feat__circle' + (i < used ? ' dnd-feat__circle--filled' : '') + '" data-feat-circle="' + f.id + '" data-circle-index="' + i + '"></button>';
+          }
+          trackerHtml = '<div class="dnd-feat__circles">' + circles + '</div>';
+        }
+        return '<div class="dnd-feat">' +
+          '<span class="dnd-feat__name">' + esc(f.name || "Unnamed") + '</span>' +
+          trackerHtml +
+          '<span class="dnd-feat__count">' + used + '/' + max + '</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    return '<div><div class="dnd-section-header">' + icon("flame", 12) + ' Feats &amp; Slots</div><div class="dnd-feats">' + bodyHtml + '</div></div>';
   }
 
   function wireSheetEvents(char, pb) {
@@ -627,6 +783,20 @@
       var ft = document.getElementById("featuresInput"); if (ft) draft.features = ft.value;
       var nt = document.getElementById("notesInput"); if (nt) draft.notes = nt.value;
 
+      PASSIVE_DEFS.forEach(function(d) {
+        var pInp = document.getElementById("sheetPassive_" + d.short);
+        if (pInp) draft[d.custom] = +pInp.value || 0;
+      });
+
+      if (draft.feats) {
+        draft.feats.forEach(function(f) {
+          f.name = (f.name || "").trim();
+          f.max = Math.max(0, parseInt(f.max, 10) || 0);
+          f.used = Math.min(Math.max(0, parseInt(f.used, 10) || 0), f.max);
+        });
+        draft.feats = draft.feats.filter(function(f) { return f.name !== ""; });
+      }
+
       for (var k in draft) { char[k] = draft[k]; }
       state.editing = false;
       state.draft = null;
@@ -655,6 +825,15 @@
       });
     });
 
+    Array.prototype.forEach.call(document.querySelectorAll("[data-save-prof]"), function(btn) {
+      btn.addEventListener("click", function() {
+        var ab = btn.getAttribute("data-save-prof");
+        var draft = state.draft;
+        draft.savingThrows[ab] = !draft.savingThrows[ab];
+        renderSheet();
+      });
+    });
+
     Array.prototype.forEach.call(document.querySelectorAll("[data-skill-prof]"), function(btn) {
       btn.addEventListener("click", function() {
         var name = btn.getAttribute("data-skill-prof");
@@ -671,6 +850,79 @@
         if (!draft.skills[name]) draft.skills[name] = { proficient: false, expertise: false };
         draft.skills[name].expertise = !draft.skills[name].expertise;
         renderSheet();
+      });
+    });
+
+    // Feat slot circles (view mode — usable without entering edit mode)
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-circle]"), function(btn) {
+      btn.addEventListener("click", function() {
+        var featId = btn.getAttribute("data-feat-circle");
+        var idx = +btn.getAttribute("data-circle-index");
+        var feat = (char.feats || []).filter(function(f) { return f.id === featId; })[0];
+        if (!feat) return;
+        var used = feat.used || 0;
+        feat.used = (idx < used) ? idx : idx + 1;
+        saveData();
+        renderSheet();
+        renderMain();
+      });
+    });
+
+    // Feat number stepper (view mode — usable without entering edit mode)
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-step]"), function(btn) {
+      btn.addEventListener("click", function() {
+        var featId = btn.getAttribute("data-feat-step");
+        var dir = +btn.getAttribute("data-step-dir");
+        var feat = (char.feats || []).filter(function(f) { return f.id === featId; })[0];
+        if (!feat) return;
+        var max = feat.max || 0;
+        var used = feat.used || 0;
+        feat.used = Math.max(0, Math.min(max, used + dir));
+        saveData();
+        renderSheet();
+        renderMain();
+      });
+    });
+
+    // Feat editing (add / remove / rename / adjust slots) — edit mode only
+    var addFeatBtn = document.getElementById("addFeatBtn");
+    if (addFeatBtn) addFeatBtn.addEventListener("click", function() {
+      var draft = state.draft;
+      if (!draft.feats) draft.feats = [];
+      draft.feats.push({ id: mkId(), name: "", max: 1, used: 0, displayMode: "dots" });
+      renderSheet();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-remove]"), function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-feat-remove");
+        var draft = state.draft;
+        draft.feats = draft.feats.filter(function(f) { return f.id !== id; });
+        renderSheet();
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-name]"), function(inp) {
+      inp.addEventListener("input", function() {
+        var id = inp.getAttribute("data-feat-name");
+        var f = (state.draft.feats || []).filter(function(x) { return x.id === id; })[0];
+        if (f) f.name = inp.value;
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-max]"), function(inp) {
+      inp.addEventListener("input", function() {
+        var id = inp.getAttribute("data-feat-max");
+        var f = (state.draft.feats || []).filter(function(x) { return x.id === id; })[0];
+        if (f) f.max = +inp.value || 0;
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-feat-mode]"), function(sel) {
+      sel.addEventListener("change", function() {
+        var id = sel.getAttribute("data-feat-mode");
+        var f = (state.draft.feats || []).filter(function(x) { return x.id === id; })[0];
+        if (f) f.displayMode = sel.value;
       });
     });
   }
